@@ -1,0 +1,23 @@
+name = "Erdos112"
+defaultTargets = ["Erdos112"]
+
+[leanOptions]
+relaxedAutoImplicit = false
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0"
+
+[[lean_lib]]
+name = "Erdos112"
+
+# Comparator gate (see comparator/README.md). It is not in defaultTargets.
+# Build it with: lake build Headline
+# Headline.Challenge imports Mathlib only and states the results with `sorry`.
+# Headline.Solution imports the project and proves the same statements.
+[[lean_lib]]
+name = "Headline"
+srcDir = "comparator"
+roots = ["Headline.Challenge", "Headline.Solution"]

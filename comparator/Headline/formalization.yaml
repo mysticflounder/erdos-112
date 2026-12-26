@@ -1,0 +1,118 @@
+# formalization.yaml (v0.3): metadata for this formalization.
+# {{NEEDS_ADAM_INPUT}} marks values that only the project owner can fill.
+
+version: "v0.3"
+
+project:
+  name: "erdos-112"
+  authors: ["mysticflounder"]
+  license: "MIT"
+  repo: "{{NEEDS_ADAM_INPUT}}"  # not published when this file was written
+  subproject: "Headline"
+
+arxiv_categories: ["math.CO"]
+msc2020: ["05C55", "05C20", "05D10"]
+
+sources:
+  - title: "Erdős Problem #112"
+    authors: ["Thomas Bloom (site)"]
+    id: "https://www.erdosproblems.com/112"
+    type: "web"
+    note: "The problem. It is open; this formalization proves an upper bound and does not determine k(n,m)."
+  - title: "An exponential improvement of the upper bound near the diagonal (proof.md in this repository)"
+    authors: ["mysticflounder"]
+    id: "proof.md"
+    type: "informal proof"
+    note: "Theorem 1 and Corollary 2 are formalized. Proposition 3 and Section 7 are not."
+  - title: "Upper bounds for multicolour Ramsey numbers"
+    authors: ["Paul Balister", "Béla Bollobás", "Marcelo Campos", "Simon Griffiths", "Eoin Hurley", "Robert Morris", "Julian Sahasrabudhe", "Marius Tiba"]
+    id: "arXiv:2410.17197v2"
+    type: "article"
+    note: "Lemma 3.1 is the external hypothesis GeometricLemma. The book algorithm of this paper is adapted to directed graphs."
+  - title: "New bounds on the Ramsey number r(I_m, L_n)"
+    authors: ["Ferdinand Ihringer", "Deepak Rajendraprasad", "Thilo Weinert"]
+    id: "arXiv:1707.09556v3; Discrete Math. 344 (2021) 112268"
+    type: "article"
+    note: "Lemma 2.3 is the recursion behind the earlier bound 8^(n-1). It is proved in Lean here (Erdos112.lemma_1)."
+
+status:
+  scope: >
+    Upper bounds for the directed Ramsey number k(n,m): an exponential saving over
+    2^b * C(a+b,a) for k(a+1,b+1) when min(a,b) >= theta*(a+b), and
+    k(n,n) <= (8-c)^n for large n. Both are conditional on GeometricLemma.
+  sorry_count: 0
+  sorry_count_note: "Challenge.lean contains one sorry per theorem by design; the project and Solution.lean contain none."
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  theorems:
+    - "Headline.erdos_112"
+    - "Headline.theorem_1"
+    - "Headline.arrows_k"
+  main_results:
+    - declaration: "Erdos112.erdos_112"
+      file: "Erdos112/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/Headline/config.json"
+      literature_dependencies: ["arXiv:2410.17197v2, Lemma 3.1 (hypothesis GeometricLemma)"]
+    - declaration: "Erdos112.theorem_1"
+      file: "Erdos112/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/Headline/config.json"
+      literature_dependencies: ["arXiv:2410.17197v2, Lemma 3.1 (hypothesis GeometricLemma)"]
+    - declaration: "Erdos112.arrows_k"
+      file: "Erdos112/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/Headline/config.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Anthropic Claude models"]
+      framework: "Claude Code"
+      cost:
+        wall_time: "{{NEEDS_ADAM_INPUT}}"
+        spend_usd: "{{NEEDS_ADAM_INPUT}}"
+        hardware: "{{NEEDS_ADAM_INPUT}}"
+        tokens: "{{NEEDS_ADAM_INPUT}}"
+  notes: >
+    AI agents wrote the informal proof (2026-12-24), the referee reports and the Lean
+    formalization, in an automated sweep of the Erdős problems in December 2026.
+
+fidelity:
+  divergences: >
+    Mathlib's Digraph allows loops, so the definition of k restricts to loopless digraphs.
+    In GeometricLemma the common distribution of U and U' is a weight function on a finite
+    type, and the probability is a finite sum. Both theorems have GeometricLemma as an
+    explicit hypothesis.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >
+    AI referees checked the informal proof (referee/). There has been no human peer review.
+    A local leanprover/comparator run on 2026-12-26 (macOS, no sandbox, nanoda and Lean
+    kernels) ended with "Your solution is okay!".
+
+alignment:
+  namespace: "Erdos112 (restated under Headline)"
+  statements:
+    - source: "proof.md, Corollary 2"
+      lean: "Erdos112.erdos_112"
+      module: "Erdos112.Main"
+      status: "proved, conditional on GeometricLemma"
+    - source: "proof.md, Theorem 1"
+      lean: "Erdos112.theorem_1"
+      module: "Erdos112.Main"
+      status: "proved, conditional on GeometricLemma"
+    - source: "k(n,m) is well defined (from Lemma 1 of proof.md)"
+      lean: "Erdos112.arrows_k"
+      module: "Erdos112.Main"
+      status: "proved"
+
+acknowledgements: >
+  Built on Lean 4 and mathlib4. The packaging follows leanprover/comparator and the
+  formalization.yaml standard of the mathlib initiative.
