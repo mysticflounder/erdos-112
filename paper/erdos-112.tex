@@ -782,7 +782,8 @@ Corollary~\ref{cor:diag} & \lean{erdos\_112}\\
 
 \paragraph{Independent checking of the statements.}
 The file \lean{comparator/Headline/Challenge.lean} imports mathlib only and
-states all definitions and the three theorems above. The tool
+states all definitions and the three theorems above, with \lean{sorry} in place
+of the proofs. The tool
 \lean{leanprover/comparator} checks that the proofs in
 \lean{Solution.lean} prove exactly those statements, using only the listed
 axioms, and re-checks them with the Lean kernel and with the independent kernel
