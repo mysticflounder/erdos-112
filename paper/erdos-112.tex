@@ -1,0 +1,951 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs,tabularx,xcolor,array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{xurl}
+\usepackage{alltt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\TT}{\mathrm{TT}}
+\newcommand{\ind}{\alpha}
+\newcommand{\trt}{\mathrm{tt}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\allowdisplaybreaks[2]
+\emergencystretch=1.4em
+\setcounter{tocdepth}{1}
+\title{An exponential improvement for directed Ramsey numbers\\ near the diagonal}
+\author{Adam McKenna\thanks{\texttt{adam@flounder.net}}}
+\date{December 29, 2026 (version 1.0.0)}
+\hypersetup{pdftitle={An exponential improvement for directed Ramsey numbers near the diagonal},
+ pdfauthor={Adam McKenna},bookmarksnumbered=true}
+\begin{document}
+\maketitle
+\begin{abstract}
+For positive integers \(n,m\) let \(k(n,m)\) be the least \(k\) such that
+every directed graph on \(k\) vertices has an independent set of size \(n\)
+or a transitive tournament on \(m\) vertices. Determining \(k(n,m)\) is
+Erd\H{o}s Problem~112. The classical recursion gives
+\(k(a+1,b+1)\le 2^b\binom{a+b}{a}\), and hence \(k(n,n)\le 8^{n-1}\). We
+improve this by a factor exponential in \(a+b\) whenever \(\min(a,b)\) is a
+fixed proportion of \(a+b\). In particular \(k(n,n)\le(8-c)^n\) for some
+absolute constant \(c>0\) and all large \(n\). The proof adapts the
+multicolour book algorithm of Balister, Bollob\'as, Campos, Griffiths, Hurley,
+Morris, Sahasrabudhe and Tiba to the three relations ``not adjacent'',
+``out-neighbour'' and ``in-neighbour'', and uses their geometric lemma. We
+also record the lower bound \(k(n,n)\ge 2^{0.8837956n}\) for large \(n\),
+obtained by carrying over an argument of Sawin. The upper bounds are
+formalized in Lean~4, with the geometric lemma as an explicit hypothesis. The
+paper and the formalization were produced by AI systems and have not been
+reviewed by a human mathematician.
+\end{abstract}
+
+\noindent\textbf{2020 Mathematics Subject Classification.} Primary 05C55;
+secondary 05C20, 05D10.
+
+\noindent\textbf{Keywords.} Directed Ramsey numbers, oriented graphs,
+transitive tournaments, book algorithm, Erd\H{o}s problems.
+
+\clearpage
+\tableofcontents
+
+\section{Introduction}
+
+\subsection{The problem}
+
+A \emph{digraph} here has no loops and may contain both arcs of a pair. A set
+of vertices is \emph{independent} if there is no arc between any two of its
+vertices. The \emph{transitive tournament} \(\TT_m\) has vertices
+\(v_1,\dots,v_m\) and an arc from \(v_i\) to \(v_j\) for all \(i<j\); a digraph
+\emph{contains} \(\TT_m\) if it has it as a subgraph, not necessarily induced.
+Let \(k(n,m)\) be the least \(k\) such that every digraph on \(k\) vertices has
+an independent set of size \(n\) or contains \(\TT_m\).
+
+Erd\H{o}s and Rado~\cite{ER} introduced these numbers in the study of partition
+relations for ordinals, and asked for their determination; this is Problem~112
+in Bloom's collection~\cite{Bloom}. In the notation of
+\cite{IRW} one has \(k(n,m)=r(I_n,L_m)\), and in that of \cite{LM} it is
+\(r(K^*_n,L_m)\). The problem is open. The present paper does not determine
+\(k(n,m)\); it improves an upper bound.
+
+\subsection{Earlier and concurrent work}\label{sec:prior}
+
+\paragraph{General upper bounds.}
+Erd\H{o}s and Rado~\cite{ER} proved in 1967 that
+\(k(n,m)\le\bigl(2^{m-1}(n-1)^m+n-2\bigr)/(2n-3)\). Removing a vertex and
+splitting the rest into its non-neighbours, out-neighbours and in-neighbours
+gives the recursion
+\begin{equation}\label{eq:rec}
+ k(a+1,b+1)\le 2\,k(a+1,b)+k(a,b+1)-1 .
+\end{equation}
+Larson and Mitchell~\cite[Lemma~4.3]{LM} stated it in 1997 with \(+1\) in place
+of \(-1\), without a printed proof, and Ihringer, Rajendraprasad and
+Weinert~\cite[Lemma~2.3]{IRW} give it in the form \eqref{eq:rec}. It implies
+\begin{equation}\label{eq:classical}
+ k(a+1,b+1)\le 2^b\binom{a+b}{a},\qquad\text{and therefore}\qquad
+ k(n,n)\le 2^{n-1}\binom{2n-2}{n-1}\le 8^{n-1}.
+\end{equation}
+On the diagonal, \cite[Lemma~4.13]{LM} and \cite[Proposition~6.1]{IRW} improve
+the middle expression by constant factors. Hunter observed (see~\cite{Bloom})
+that \(R(n,m)\le k(n,m)\le R(n,m,m)\), where \(R\) denotes the undirected
+Ramsey numbers; the lower inequality is attributed to Harary and
+Hell~\cite{HH} in \cite[Theorem~2.4]{LM}.
+
+\paragraph{Undirected multicolour bounds.}
+Since \(k(n,n)\le R(n,n,n)\), an upper bound for three colours with base below
+\(8\) would give a bound of the same kind for \(k(n,n)\). We know of none.
+Balister et al.~\cite{BBC} proved the first exponential improvement
+for \(r\ge3\) colours: \(R_r(k)\le e^{-\delta k}r^{rk}\) with
+\(\delta=2^{-160}r^{-12}\) and \(k\) large, which for \(r=3\) has base
+essentially \(27\). Kim and Liu~\cite{KL} state \(R_3(k)\le 24.24^k\)
+(December 2026), and the constants in the bounds of Jo~\cite{Jo} and of Yang
+and Mao~\cite{YM} are not specified. Later unrefereed preprints claim smaller
+bases; the smallest that we found is \(18.734\ldots\), by Fakhry~\cite{Fakhry}
+(December 29, 2026).
+
+\paragraph{Fixed \(m\), small values, and concurrent work.}
+For fixed \(m\ge3\) the order of magnitude of \(k(n,m)\) is known up to powers
+of \(\log n\); see Section~\ref{sec:fixed}. For \(m=3\),
+\cite{LM} proved \(k(n,3)\le n^2\) and \cite{IRW} proved
+\(k(n,3)\le n^2-n+3\) and determined \(k(4,3)\) and \(k(5,3)\). In the last
+weeks of 2026 there has been further work on \(k(n,3)\), on constant factors,
+and on small values: Shmalo~\cite{Shmalo} states \(k(n,3)\le n^2-n+2\) for
+\(n\ge6\) (December~1); a submission of ToskElCalcetin~\cite{Tosk}
+(December~26) gives constant-factor improvements, including
+\(k(n,3)\le\frac45(n-1)^2+\frac{36}{5}(n-1)+1\); Montero
+Canete~\cite{Montero} states \(\limsup k(n,3)(\ln n)/n^2\le 3.03291\)
+(December~27). Kirtchakov~\cite{Kirtchakov} determined \(k(3,4)=21\)
+(August~11, 2026). We have not refereed these works, and nothing below depends
+on them. None of them gives an exponential improvement of
+\eqref{eq:classical} when \(n\) and \(m\) are proportional.
+
+\paragraph{Lower bounds.}
+By Hunter's observation, \(k(n,n)\ge R(n,n)\). A direct first-moment argument
+on a random oriented graph, in which each pair is non-adjacent with probability
+\(1/3\), gives more, namely a bound of the form
+\(k(n,n)\ge(1+o(1))\,3^{(n-1)/2}\). Erd\H{o}s and Moser~\cite{EM} proved
+\(k(2,m)\ge 2^{(m-1)/2}\).
+
+\subsection{Results}
+
+The first two results use one published theorem that we quote and do not
+reprove: the geometric lemma of \cite{BBC}, restated as Lemma~\ref{lem:geom}.
+
+\begin{theorem}[uses Lemma~\ref{lem:geom}]\label{thm:main}
+For every \(\theta\in(0,1/2]\) there is \(s_0(\theta)\) such that for all
+integers \(a,b\ge1\) with \(s=a+b\ge s_0(\theta)\) and
+\(\min(a,b)\ge\theta s\),
+\[
+ k(a+1,b+1)\le\Bigl\lceil e^{-\delta s}\,2^b\binom{a+b}{a}\Bigr\rceil,
+ \qquad\delta=2^{-110}\theta^{16}.
+\]
+\end{theorem}
+
+\begin{corollary}[uses Lemma~\ref{lem:geom}]\label{cor:diag}
+There is an absolute constant \(c>0\) such that \(k(n,n)\le(8-c)^n\) for all
+sufficiently large \(n\).
+\end{corollary}
+
+\begin{proof}
+Put \(\theta=1/2\), \(a=b=n-1\) and \(\delta=2^{-126}\). Since
+\(2^{b}\binom{2b}{b}\le 8^{b}\), Theorem~\ref{thm:main} gives
+\(k(n,n)\le\lceil r^{n-1}\rceil\le r^{n-1}+1\) with \(r=8e^{-2\delta}<8\). As
+\(r>2\), we have \(r^{n-1}+1\le r^n\) for large \(n\). So the claim holds with
+\(c=8-r>0\).
+\end{proof}
+
+\begin{proposition}\label{prop:lower}
+For integers \(n,m\ge2\) let \(c_{m,n}\) be the infimum, over all finite graphs
+\(G\) with no \(K_n\), of the probability that \(m\) independent uniformly
+random vertices of \(G\) (repetitions allowed) span no edge. Then
+\[
+ k(n,m)\ge c_{m,n}^{-1/m}\,2^{(m-1)/2}.
+\]
+Consequently, using Sawin's upper bound for \(c_{n,n}\)
+\cite[Lemma~2]{Sawin}, for all sufficiently large \(n\),
+\begin{equation}\label{eq:L}
+ k(n,n)\ge 2^{0.8837956\,n}>1.845^{n}.
+\end{equation}
+\end{proposition}
+
+The constant \(c\) in Corollary~\ref{cor:diag} given by the proof is of order
+\(2^{-122}\), and \(s_0(\theta)\) is not computed. The point is the existence
+of an exponential saving for every fixed ratio \(a/b\). The proof gives no
+saving as \(a/b\to0\): for \(a=1\) the statement concerns tournaments, where
+the known bounds for \(k(2,m)\) have base between \(\sqrt2\) and \(2\).
+
+The argument for Proposition~\ref{prop:lower} is Sawin's argument for
+multicolour Ramsey numbers, with a random orientation in place of two random
+colours; the case \(n=2\) is the bound of Erd\H{o}s and Moser. Campos and
+Pohoata~\cite{CP} and, independently, Attwa, L\'opez Vidal and
+Morris~\cite{ALM} improved Sawin's estimate for multicolour Ramsey numbers by
+amounts that they do not specify. In particular, \cite[Theorem~2]{CP} states an
+improvement of the upper bound for \(c_{n,n}\), which through
+Proposition~\ref{prop:lower} would raise the exponent in \eqref{eq:L} by an
+unspecified positive amount. We do not use it.
+
+\subsection{Method}
+
+For a vertex \(x\) of an oriented graph, the other vertices are split into
+those not adjacent to \(x\), its out-neighbours and its in-neighbours. These
+three relations take the place of the three colours in a three-colouring, and a
+monochromatic book is replaced by a ``book'' for one relation. Three points
+differ from the undirected setting. First, the out-neighbour and in-neighbour
+relations are not symmetric; the geometric lemma concerns arbitrary
+vector-valued functions, and the algorithm only ever uses a relation from an
+earlier chosen vertex to later ones. Second, the densities of the three
+relations are not all equal to \(1/3\): the natural densities are
+\((\rho,\frac{1-\rho}{2},\frac{1-\rho}{2})\) with \(\rho=a/(a+b)\), so the
+book theorem has to allow densities that depend on the relation. Third, chains
+of out-neighbours and chains of in-neighbours can be merged into one transitive
+tournament (Lemma~\ref{lem:merge}). This is why the comparison function is
+\(2^b\binom{a+b}{a}\), and why the saving is relative to base \(8\) on the
+diagonal and not to base \(27\).
+
+Section~\ref{sec:prelim} contains the elementary facts,
+Sections~\ref{sec:geom} and~\ref{sec:book} the book theorem,
+Sections~\ref{sec:regular} and~\ref{sec:proof} the proof of
+Theorem~\ref{thm:main}, and Section~\ref{sec:lower} the proof of
+Proposition~\ref{prop:lower}. Sections~\ref{sec:lean} and~\ref{sec:how}
+describe the formalization and how the work was produced and checked.
+Logarithms are natural unless a base is written.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Oriented graphs and three relations}
+
+It suffices to treat \emph{oriented graphs}, with at most one arc on each
+pair: deleting one arc from each pair that carries two does not change the
+independent sets and creates no \(\TT_m\).
+
+Let \(D\) be an oriented graph on a finite set \(V\). For \(x\in V\) let
+\(N_1(x)\) be the set of vertices other than \(x\) that are not adjacent to
+\(x\), let \(N_2(x)\) be the set of out-neighbours and \(N_3(x)\) the set of
+in-neighbours. These three sets partition \(V\setminus\{x\}\). The relation
+\(y\in N_i(x)\) is symmetric for \(i=1\) only. An \emph{\(i\)-chain} is a
+sequence \(x_1,\dots,x_t\) with \(x_v\in N_i(x_u)\) whenever \(u<v\); its terms
+are distinct. A \emph{type-\(i\) book} \((T,M)\) consists of an \(i\)-chain
+\(T\) and a set \(M\) with \(M\subseteq N_i(x)\) for every \(x\in T\). For
+\(M\subseteq V\) let \(\ind(M)\) and \(\trt(M)\) be the largest orders of an
+independent set and of a transitive tournament in \(D[M]\).
+
+\begin{lemma}[merging]\label{lem:merge}
+Let \(x_1,\dots,x_j\in V\), let \(c_1,\dots,c_j\in\{1,2,3\}\) and let
+\(M\subseteq V\) be such that \(x_v\in N_{c_u}(x_u)\) for all \(u<v\) and
+\(M\subseteq N_{c_u}(x_u)\) for all \(u\). Let \(a'\) be the number of \(u\)
+with \(c_u=1\) and \(b'=j-a'\). Then \(\ind(V)\ge a'+\ind(M)\) and
+\(\trt(V)\ge b'+\trt(M)\).
+\end{lemma}
+
+\begin{proof}
+The vertices \(x_u\) with \(c_u=1\) are pairwise non-adjacent and are not
+adjacent to any vertex of \(M\). This gives the first inequality. For the
+second, let \(P\) and \(Q\) consist of the \(x_u\) with \(c_u=2\) and \(c_u=3\)
+respectively, and let \(S\subseteq M\) induce a transitive tournament of order
+\(\trt(M)\). List \(P\) in increasing order of index, then \(S\) in its
+transitive order, then \(Q\) in decreasing order of index. We check that there
+is an arc from each listed vertex to each later one. Within \(P\): if \(u<v\)
+then \(x_v\) is an out-neighbour of \(x_u\). Within \(Q\): if \(u<v\) then
+\(x_v\) is an in-neighbour of \(x_u\), and \(x_v\) is listed first. From \(P\)
+to \(S\) and from \(S\) to \(Q\) this holds because
+\(S\subseteq M\subseteq N_{c_u}(x_u)\). Finally let \(x_u\in P\) and
+\(x_v\in Q\). If \(u<v\) then \(x_v\) is an out-neighbour of \(x_u\); if
+\(v<u\) then \(x_u\) is an in-neighbour of \(x_v\). In both cases there is an
+arc from \(x_u\) to \(x_v\).
+\end{proof}
+
+\subsection{The classical bound}
+
+For integers \(a,b\ge0\) put \(L(a,b)=2^b\binom{a+b}{a}\).
+
+\begin{lemma}\label{lem:classical}
+\(k(a+1,b+1)\le L(a,b)\) for all \(a,b\ge0\).
+\end{lemma}
+
+\begin{proof}
+This is \eqref{eq:classical}; we include the proof. Put
+\(K(a,b)=k(a+1,b+1)\). If \(a=0\) or \(b=0\) then \(K(a,b)=1\le L(a,b)\). Let
+\(a,b\ge1\), and let \(D\) be an oriented graph on \(N\ge1\) vertices with
+\(\ind\le a\) and \(\trt\le b\). Take a vertex \(x\). By
+Lemma~\ref{lem:merge} with \(j=1\), the set \(N_1(x)\) has \(\ind\le a-1\) and
+\(\trt\le b\), and the sets \(N_2(x)\), \(N_3(x)\) have \(\ind\le a\) and
+\(\trt\le b-1\). Hence \(N\le 1+(K(a-1,b)-1)+2(K(a,b-1)-1)\), and so
+\(K(a,b)\le K(a-1,b)+2K(a,b-1)\). By Pascal's rule
+\(L(a,b)=L(a-1,b)+2L(a,b-1)\). Induct on \(a+b\).
+\end{proof}
+
+\begin{lemma}\label{lem:binom}
+Let \(0<\rho<1\), \(p_1=\rho\) and \(p_2=p_3=(1-\rho)/2\), and let \(A,B\ge0\)
+be integers with \(A+B\ge1\). Then
+\[
+ L(A,B)\le p_1^{-A}p_2^{-B}\exp\Bigl(-\frac{2\,(A-\rho(A+B))^2}{A+B}\Bigr).
+\]
+If moreover \(a,b\ge1\), \(s=a+b\) and \(\rho=a/s\), then
+\(L(a,b)\ge p_1^{-a}p_2^{-b}/(s+1)\).
+\end{lemma}
+
+\begin{proof}
+The number \(L(A,B)\,p_1^Ap_2^B=\binom{A+B}{A}\rho^A(1-\rho)^B\) is the
+probability that a binomial variable with parameters \(A+B\) and \(\rho\)
+equals \(A\). Hoeffding's inequality for one tail~\cite{Hoeffding} bounds it by
+the exponential factor. For the second claim, \(a=\rho s\) is a mode of the
+binomial distribution with parameters \(s\) and \(\rho\), so it has probability
+at least \(1/(s+1)\).
+\end{proof}
+
+\section{The geometric lemma and one step of the algorithm}\label{sec:geom}
+
+Throughout Sections~\ref{sec:geom}--\ref{sec:proof} put
+\(\beta=3^{-12}\) and \(C=4\cdot 3^{3/2}\).
+
+\begin{lemma}[{\cite[Lemma~3.1]{BBC}}, the case \(r=3\)]\label{lem:geom}
+Let \(U,U'\) be independent, identically distributed random variables with
+values in a finite set \(X\), and let \(\sigma_1,\sigma_2,\sigma_3\colon
+X\to\R^d\) be arbitrary functions. There are \(\lambda\ge-1\) and
+\(i\in\{1,2,3\}\) such that, with probability at least
+\(\beta e^{-C\sqrt{\lambda+1}}\),
+\[
+ \langle\sigma_i(U),\sigma_i(U')\rangle\ge\lambda
+ \quad\text{and}\quad
+ \langle\sigma_j(U),\sigma_j(U')\rangle\ge-1\ \text{ for all }j\ne i .
+\]
+\end{lemma}
+
+The lemma does not mention graphs or colourings. For general \(r\) one has
+\(\beta=3^{-4r}\) and \(C=4r^{3/2}\).
+
+\begin{lemma}\label{lem:step}
+Let \(D\) be an oriented graph on \(V\), let \(X,Y_1,Y_2,Y_3\subseteq V\) be
+non-empty, let
+\(\pi_i=\min\{|N_i(x)\cap Y_i|/|Y_i| : x\in X\}\), assume \(\pi_i>0\) for each
+\(i\), and let \(\alpha_1,\alpha_2,\alpha_3>0\). There are \(x\in X\), an index
+\(\ell\), a number \(\lambda\ge-1\), a set \(X'\subseteq X\) and sets
+\(Y_i'\subseteq N_i(x)\cap Y_i\) with \(|Y_i'|=\pi_i|Y_i|\) such that
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \(|X'|\ge\beta e^{-C\sqrt{\lambda+1}}\,|X|\);
+\item \(|N_i(y)\cap Y_i'|\ge(\pi_i-\alpha_i)\,|Y_i'|\) for all \(y\in X'\) and
+ all \(i\);
+\item \(|N_\ell(y)\cap Y_\ell'|\ge(\pi_\ell+\lambda\alpha_\ell)\,|Y_\ell'|\)
+ for all \(y\in X'\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Put \(d_i=\pi_i|Y_i|\), a positive integer. For each \(x\in X\) choose
+\(S_i(x)\subseteq N_i(x)\cap Y_i\) with \(|S_i(x)|=d_i\), and define
+\(\sigma_i(x)\in\R^V\) by
+\(\sigma_i(x)=(1_{S_i(x)}-\pi_i1_{Y_i})/\sqrt{\alpha_id_i}\). Then
+\[
+ \langle\sigma_i(x),\sigma_i(y)\rangle
+ =\frac{|S_i(x)\cap S_i(y)|-\pi_i d_i}{\alpha_id_i},
+\]
+so this inner product is at least \(\lambda\) exactly when
+\(|S_i(x)\cap S_i(y)|\ge(\pi_i+\lambda\alpha_i)d_i\). Apply
+Lemma~\ref{lem:geom} with \(U,U'\) uniform on \(X\), and let \(\lambda\) and
+\(\ell\) be the result. There is \(x\in X\) such that the event has conditional
+probability at least \(\beta e^{-C\sqrt{\lambda+1}}\) given \(U=x\). Let \(X'\)
+be the set of \(y\in X\) for which the event holds with \((U,U')=(x,y)\), and
+put \(Y_i'=S_i(x)\). Since
+\(N_i(y)\cap Y_i'\supseteq S_i(y)\cap S_i(x)\), the three claims follow.
+\end{proof}
+
+\section{A book theorem for three relations}\label{sec:book}
+
+The next theorem is \cite[Theorem~2.1]{BBC} with two changes: the relations
+need not be symmetric, and the densities may depend on the relation. The proof
+follows that paper; we give it in full.
+
+\begin{theorem}[uses Lemma~\ref{lem:geom}]\label{thm:book}
+Let \(D\) be an oriented graph on \(V\), let
+\(X,Y_1,Y_2,Y_3\subseteq V\) be non-empty, let \(p_1,p_2,p_3\in(0,1]\), let
+\(q=\min_ip_i\), and assume that \(|N_i(x)\cap Y_i|\ge p_i|Y_i|\) for all
+\(x\in X\) and all \(i\). Let \(\mu\ge 2^{10}\cdot27\), let \(t\ge\mu^5/q^2\)
+be an integer, let \(m_1,m_2,m_3>0\) be real and put
+\(\kappa=2^{13}\cdot27/\mu^2\). If
+\[
+ |X|\ge\Bigl(\frac{\mu^2}{q}\Bigr)^{3\mu t}\qquad\text{and}\qquad
+ |Y_i|\ge\Bigl(\frac{e^{\kappa}}{p_i}\Bigr)^{t}m_i\quad(i=1,2,3),
+\]
+then for some \(i\) there is a type-\(i\) book \((T,M)\) with \(T\subseteq X\),
+\(M\subseteq Y_i\), \(|T|=t\) and \(|M|\ge m_i\).
+\end{theorem}
+
+\begin{proof}
+Put \(\eta=q/\mu^2\) and \(\lambda_0=\bigl(\mu\log(1/\eta)/(8C)\bigr)^2\). Note
+that \(64C^2=27648\), \(20.7<C<20.8\), and
+\(\log(1/\eta)\ge 2\log\mu>20.4\). Hence \(\eta<1/5\) and
+\(\lambda_0>10^6\). Moreover
+\(\lambda_0/\eta=\mu^4\log^2(\mu^2/q)/(27648\,q)\), and
+\(\log^2z\le3\sqrt z\) for \(z\ge1\), so
+\(\log^2(\mu^2/q)\le3\mu/\sqrt q\le3\mu/q\). Therefore
+\begin{equation}\label{eq:l0}
+ \lambda_0/\eta\le\mu^5/q^2\le t,\qquad\text{and in particular}\quad
+ \lambda_0\le t .
+\end{equation}
+
+\emph{The algorithm.} Start with \(T_1=T_2=T_3=\emptyset\) and the given sets.
+Write \(X(s)\), \(Y_i(s)\) for the sets after \(s\) steps and
+\(\pi_i(s)=\min\{|N_i(x)\cap Y_i(s)|/|Y_i(s)| : x\in X(s)\}\). Repeat the
+following step until \(X=\emptyset\) or some \(|T_i|=t\). Apply
+Lemma~\ref{lem:step} to the current sets with
+\(\alpha_i=\alpha_i(s)=(\pi_i(s)-p_i+\eta)/t\), obtaining
+\(x,\ell,\lambda,X',Y_i'\).
+\begin{itemize}
+\item \emph{Ordinary step}, if \(\lambda\le\lambda_0\). The sets
+ \(N_j(x)\cap X'\) partition \(X'\setminus\{x\}\), so for some \(j\) the set
+ \(X''=N_j(x)\cap X'\) has at least \((|X'|-1)/3\) elements. Replace \(X\) by
+ \(X''\) and \(Y_j\) by \(Y_j'\), and append \(x\) to \(T_j\).
+\item \emph{Boost step}, if \(\lambda>\lambda_0\). Replace \(X\) by \(X'\) and
+ \(Y_\ell\) by \(Y_\ell'\).
+\end{itemize}
+All other sets are unchanged. At every stage \(X\) and \(Y_i\) are contained in
+\(N_i(u)\) for every \(u\in T_i\), so \(T_i\) is an \(i\)-chain and
+\((T_i,Y_i)\) is a type-\(i\) book. Let \(B_i(s)\) be the set of boost steps
+with \(\ell=i\) among the first \(s\) steps, \(B(s)\) their union, and
+\(\lambda(h)\) the value of \(\lambda\) in step \(h\).
+
+\emph{Densities.} As long as the algorithm runs, for each \(i\),
+\begin{equation}\label{eq:dens}
+ \pi_i(s)-p_i+\eta\ge\frac{\eta}{4}\prod_{h\in B_i(s)}
+ \Bigl(1+\frac{\lambda(h)}{t}\Bigr).
+\end{equation}
+Indeed, the left side is at least \(\eta\) for \(s=0\). If \(Y_i\) does not
+change in a step then \(\pi_i\) does not decrease, since \(X\) only shrinks. If
+\(Y_i\) changes in an ordinary step then \(\pi_i\) decreases by at most
+\(\alpha_i\), so the left side is multiplied by at least \(1-1/t\); there are
+at most \(t\) such steps. If \(Y_i\) changes in a boost step then the left side
+is multiplied by at least \(1+\lambda/t\). Finally \((1-1/t)^t\ge1/4\) for
+\(t\ge2\). By \eqref{eq:dens}, \(\pi_i(s)\ge p_i-3\eta/4>0\) and
+\(\alpha_i(s)>0\), so Lemma~\ref{lem:step} applies in every step.
+
+\emph{Number of boost steps.} Since \(\pi_i(s)\le1\), \eqref{eq:dens} gives
+\begin{equation}\label{eq:prod}
+ \prod_{h\in B_i(s)}\Bigl(1+\frac{\lambda(h)}{t}\Bigr)
+ \le\frac{4(1+\eta)}{\eta}\le\frac5\eta .
+\end{equation}
+Each factor is at least \(1+\lambda_0/t\), and \(\log(1+z)\ge z/2\) for
+\(0\le z\le2\). Using \(\log(5/\eta)\le2\log(1/\eta)\),
+\begin{equation}\label{eq:boosts}
+ |B_i(s)|\le\frac{2t}{\lambda_0}\log\frac5\eta
+ \le\frac{4t}{\lambda_0}\log\frac1\eta
+ =\frac{2^{12}\cdot27\,t}{\mu^2\log(1/\eta)}\le t .
+\end{equation}
+
+\emph{The sets \(Y_i\).} The set \(Y_i\) changes in at most \(t+|B_i(s)|\)
+steps, and each time its size is multiplied by the current
+\(\pi_i\ge p_i-3\eta/4\ge p_i\bigl(1-3/(4\mu^2)\bigr)\), because
+\(\eta\le p_i/\mu^2\). Since \(1-3z/4\ge e^{-z}\) for \(0\le z\le1/2\), and
+\(|B_i(s)|\le t\),
+\[
+ |Y_i(s)|\ge p_i^{\,t+|B_i(s)|}\,e^{-2t/\mu^2}\,|Y_i(0)| .
+\]
+By \eqref{eq:boosts},
+\(p_i^{|B_i(s)|}\ge\eta^{|B_i(s)|}\ge\exp(-2^{12}\cdot27\,t/\mu^2)\). Hence
+\[
+ |Y_i(s)|\ge\exp\bigl((2^{13}\cdot27-2^{12}\cdot27-2)\,t/\mu^2\bigr)m_i\ge m_i .
+\]
+
+\emph{The set \(X\).} Put
+\(\varepsilon_0=(\beta/3)e^{-C\sqrt{\lambda_0+1}}\). An ordinary step gives
+\(|X(s+1)|\ge\varepsilon_0|X(s)|-1\). A boost step gives
+\(|X(s+1)|\ge\beta e^{-C\sqrt{\lambda(s+1)+1}}|X(s)|\), and
+\(\beta\ge\varepsilon_0\). We show by induction that \(X(s)\ne\emptyset\) after
+every step that is carried out. This holds for \(s=0\). Let
+\(X(s-1)\ne\emptyset\), so that \eqref{eq:dens}--\eqref{eq:boosts} hold for
+\(s-1\). If step \(s\) is a boost step then \(X(s)\ne\emptyset\) by
+Lemma~\ref{lem:step}(i). If step \(s\) is an ordinary step then
+\(B_i(s)=B_i(s-1)\) for each \(i\), so \eqref{eq:prod} and \eqref{eq:boosts}
+hold for \(s\) as well. There are at most \(3t\) ordinary steps, and
+\(|B(s)|\le3t\). All factors are at most \(1\), so
+\begin{equation}\label{eq:X}
+ |X(s)|\ge\varepsilon_0^{6t}\exp\Bigl(-C\sum_{h\in B(s)}
+ \sqrt{\lambda(h)+1}\Bigr)|X(0)|-3t .
+\end{equation}
+First,
+\(\log(1/\varepsilon_0)=13\log3+C\sqrt{\lambda_0+1}\le2C\sqrt{\lambda_0}
+=\mu\log(1/\eta)/4\), so
+\(\varepsilon_0^{6t}\ge\eta^{3\mu t/2}=(\mu^2/q)^{-3\mu t/2}\). Second, let
+\(h\in B_i(s)\) and \(\lambda=\lambda(h)\). By \eqref{eq:prod},
+\(\lambda\le5t/\eta\). If \(\lambda\le2t\) then
+\(\log(1+\lambda/t)\ge\lambda/(2t)\), so
+\[
+ \sqrt\lambda\le\frac{2t}{\sqrt\lambda}\log\Bigl(1+\frac\lambda t\Bigr)
+ \le\frac{2t}{\sqrt{\lambda_0}}\log\Bigl(1+\frac\lambda t\Bigr).
+\]
+If \(\lambda>2t\) then \(\log(1+\lambda/t)\ge1\), and
+\(\sqrt\lambda\le\sqrt{5t/\eta}\le 3t/\sqrt{\lambda_0}\) by \eqref{eq:l0}. In
+both cases
+\(\sqrt\lambda\le(3t/\sqrt{\lambda_0})\log(1+\lambda/t)\), so by
+\eqref{eq:prod}
+\[
+ \sum_{h\in B_i(s)}\sqrt{\lambda(h)}
+ \le\frac{3t}{\sqrt{\lambda_0}}\log\frac5\eta
+ \le\frac{6t}{\sqrt{\lambda_0}}\log\frac1\eta .
+\]
+Summing over \(i\) and using
+\(\sqrt{\lambda+1}\le(10/9)\sqrt\lambda\) for \(\lambda>\lambda_0\),
+\[
+ C\sum_{h\in B(s)}\sqrt{\lambda(h)+1}
+ \le\frac{20\,C\,t\log(1/\eta)}{\sqrt{\lambda_0}}
+ =\frac{160\,C^2t}{\mu}=\frac{69120\,t}{\mu}\le3t .
+\]
+With \(|X(0)|\ge(\mu^2/q)^{3\mu t}\), inequality \eqref{eq:X} gives
+\(|X(s)|\ge(\mu^2/q)^{3\mu t/2}e^{-3t}-3t>0\). This completes the induction.
+
+\emph{Conclusion.} The set \(X\) never becomes empty and there are at most
+\(6t\) steps. So the algorithm stops because \(|T_i|=t\) for some \(i\), and
+then \((T_i,Y_i)\) is a type-\(i\) book with \(|Y_i|\ge m_i\).
+\end{proof}
+
+\section{A regular subset}\label{sec:regular}
+
+Fix integers \(a,b\ge1\), put \(s=a+b\), \(\rho=a/s\), \(p_1=\rho\),
+\(p_2=p_3=(1-\rho)/2\), so that \(p_1+p_2+p_3=1\), and write
+\(P(A,B)=p_1^{-A}p_2^{-B}\).
+
+\begin{lemma}\label{lem:regular}
+Let \(0<\varepsilon\le1\), and let \(D\) be an oriented graph on \(V\) with
+\(|V|=N\ge1\), \(\ind(V)\le a\) and \(\trt(V)\le b\). There are
+\(x_1,\dots,x_j\in V\), indices \(c_1,\dots,c_j\in\{1,2,3\}\) and a non-empty
+set \(W\subseteq V\) such that, with \(a'\) the number of \(u\) with \(c_u=1\)
+and \(b'=j-a'\):
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \(x_v\in N_{c_u}(x_u)\) for \(u<v\), and \(W\subseteq N_{c_u}(x_u)\) for
+ all \(u\);
+\item \(|W|\ge(1+\varepsilon/2)^j\,p_1^{a'}p_2^{b'}N\);
+\item \(|N_i(w)\cap W|\ge(p_i-\varepsilon)|W|-1\) for all \(w\in W\) and all
+ \(i\);
+\item \((1+\varepsilon/2)^jN<P(a,b)\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Put \(W_0=V\). Suppose that \(W_j\) is defined, non-empty, and satisfies (i)
+and (ii). If it satisfies (iii), stop. Otherwise there are \(w\in W_j\) and
+\(i\) with \(|N_i(w)\cap W_j|<(p_i-\varepsilon)|W_j|-1\). Then
+\[
+ \sum_{h\ne i}|N_h(w)\cap W_j|>(1-p_i+\varepsilon)|W_j|
+ =\sum_{h\ne i}(p_h+\varepsilon/2)|W_j|,
+\]
+so some \(h\ne i\) has
+\(|N_h(w)\cap W_j|>(p_h+\varepsilon/2)|W_j|\ge(1+\varepsilon/2)p_h|W_j|\). Put
+\(x_{j+1}=w\), \(c_{j+1}=h\) and \(W_{j+1}=N_h(w)\cap W_j\). The new set is
+non-empty, satisfies (i) and (ii), and is strictly smaller. So the process
+stops.
+
+For (iv), let \(W\) be the final set. By Lemma~\ref{lem:merge}, \(D[W]\) has
+\(\ind\le a-a'\) and \(\trt\le b-b'\), and both numbers are positive because
+\(W\ne\emptyset\). So, by Lemmas~\ref{lem:classical} and~\ref{lem:binom},
+\(|W|<k(a-a'+1,b-b'+1)\le L(a-a',b-b')\le P(a-a',b-b')\). Combine this with
+(ii).
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+Let \(\theta\in(0,1/2]\) and \(\min(a,b)\ge\theta s\), so that
+\(\theta\le\rho\le1-\theta\) and \(\min_ip_i\ge\theta/2\). Put
+\begin{gather*}
+ \tau=2^{-50}\theta^6,\quad\varepsilon=\frac{\theta^3\tau}{64},\quad
+ \mu=\frac{2^{11}}{\theta\sqrt\tau}=\frac{2^{36}}{\theta^4},\quad
+ \delta=\frac{\theta^4\tau^2}{1024}=2^{-110}\theta^{16},\\
+ t=\lceil\tau s\rceil,\quad\kappa=\frac{2^{13}\cdot27}{\mu^2}.
+\end{gather*}
+Suppose that \(N\ge e^{-\delta s}L(a,b)\) is an integer and that \(D\) is an
+oriented graph on \(N\) vertices with \(\ind\le a\) and \(\trt\le b\). We derive
+a contradiction when \(s\) is large in terms of \(\theta\). In particular we
+may take \(t\le2\tau s\) and \(\log(s+1)\le\delta s\).
+
+Apply Lemma~\ref{lem:regular}. By (iv) and Lemma~\ref{lem:binom},
+\((1+\varepsilon/2)^jN<P(a,b)\le(s+1)L(a,b)\le(s+1)e^{\delta s}N\). Since
+\(\log(1+\varepsilon/2)\ge\varepsilon/4\),
+\begin{equation}\label{eq:j}
+ j\le\frac{4(\delta s+\log(s+1))}{\varepsilon}\le\frac{8\delta s}{\varepsilon}
+ =\frac{\theta\tau s}{2}\le\frac{\theta t}{2}.
+\end{equation}
+
+We check the hypotheses of Theorem~\ref{thm:book} with
+\(X=Y_1=Y_2=Y_3=W\) and with the densities \(p_i'=p_i-2\varepsilon\). Since
+\(\varepsilon\le\theta/16\), we have \(q=\min_ip_i'\ge\theta/4\).
+
+\emph{Size of \(W\).} By Lemma~\ref{lem:regular}(ii), \eqref{eq:j} and
+Lemma~\ref{lem:binom},
+\(|W|\ge(\theta/2)^jN\ge(\theta/2)^{\theta t/2}e^{-\delta s}P(a,b)/(s+1)\). Let
+\(H(\rho)=-\rho\log\rho-(1-\rho)\log(1-\rho)\). By concavity
+\(H(\rho)\ge2\min(\rho,1-\rho)\log2\ge2\theta\log2\), and
+\(\log P(a,b)=s\bigl(H(\rho)+(1-\rho)\log2\bigr)\ge2\theta s\log2\). Also
+\((\theta t/2)\log(2/\theta)\le\theta\tau s\log(2/\theta)\le\tau s\), because
+\(\theta\log(2/\theta)\le2/e<1\). Hence
+\begin{equation}\label{eq:W}
+ \log|W|\ge2\theta s\log2-\tau s-2\delta s\ge\theta s .
+\end{equation}
+
+\emph{Densities.} For large \(s\), \eqref{eq:W} gives \(\varepsilon|W|\ge1\),
+and then Lemma~\ref{lem:regular}(iii) gives
+\(|N_i(w)\cap W|\ge(p_i-2\varepsilon)|W|=p_i'|W|\) for all \(w\in W\) and all
+\(i\).
+
+\emph{The parameters.} We have \(\mu\ge2^{10}\cdot27\), and
+\(t\ge\tau s\ge\mu^5/q^2\) for large \(s\). It remains to see that
+\(3\mu t\log(\mu^2/q)\le\log|W|\). Here \(t\le2\tau s\),
+\(\mu\tau=2^{-14}\theta^2\), and \(\mu^2/q\le4\mu^2/\theta=2^{74}/\theta^9\). So
+\[
+ 3\mu t\log\frac{\mu^2}{q}
+ \le6\cdot2^{-14}\theta^2\Bigl(74\log2+9\log\frac1\theta\Bigr)s
+ \le6\cdot2^{-14}\,\theta\,(26+4)\,s<\theta s\le\log|W|,
+\]
+where we used \(\theta\le1/2\) and \(\theta\log(1/\theta)\le1/e\).
+
+So with \(m_i=(p_i'e^{-\kappa})^t|W|>0\), Theorem~\ref{thm:book} gives a
+type-\(i\) book \((T,M)\) with \(T,M\subseteq W\), \(|T|=t\) and
+\(|M|\ge m_i\). In particular \(M\ne\emptyset\).
+
+\emph{End of the proof.} Apply Lemma~\ref{lem:merge} to the sequence
+\(x_1,\dots,x_j\) followed by the terms of \(T\), with index \(i\) for each
+term of \(T\), and to the set \(M\). Let \((A,B)=(a-a'-t,\,b-b')\) if \(i=1\),
+and \((A,B)=(a-a',\,b-b'-t)\) if \(i\in\{2,3\}\). Then \(D[M]\) has
+\(\ind\le A\) and \(\trt\le B\), and \(A,B\ge1\) as \(M\ne\emptyset\). By
+Lemmas~\ref{lem:classical} and~\ref{lem:binom},
+\[
+ |M|<L(A,B)\le P(A,B)\exp\Bigl(-\frac{2(A-\rho(A+B))^2}{A+B}\Bigr).
+\]
+Recall that \(a=\rho s\). If \(i=1\) then
+\(A-\rho(A+B)=-(1-\rho)(a'+t)+\rho b'\le-\theta t+j\le-\theta t/2\). If
+\(i\in\{2,3\}\) then
+\(A-\rho(A+B)=-(1-\rho)a'+\rho(b'+t)\ge\theta t-j\ge\theta t/2\). Since
+\(A+B\le s\), in both cases
+\[
+ |M|<P(A,B)\,e^{-\theta^2t^2/(2s)}
+ =p_i^{\,t}\,p_1^{a'}p_2^{b'}\,P(a,b)\,e^{-\theta^2t^2/(2s)}.
+\]
+On the other hand, by Lemma~\ref{lem:regular}(ii),
+\(|M|\ge(p_i'e^{-\kappa})^t|W|\ge(p_i'e^{-\kappa})^t\,p_1^{a'}p_2^{b'}N\).
+Therefore
+\[
+ N<P(a,b)\exp\Bigl(t\kappa+t\log\frac{p_i}{p_i'}
+ -\frac{\theta^2t^2}{2s}\Bigr).
+\]
+Now \(p_i/p_i'=1/(1-2\varepsilon/p_i)\) and
+\(2\varepsilon/p_i\le4\varepsilon/\theta\le1/2\), so
+\(\log(p_i/p_i')\le8\varepsilon/\theta=\theta^2\tau/8\). Next,
+\(\kappa=27\theta^2\tau/512\le\theta^2\tau/8\), and \(t\ge\tau s\) gives
+\(\theta^2t^2/(2s)\ge\theta^2\tau t/2\). So the exponent is at most
+\(-\theta^2\tau t/4\le-\theta^2\tau^2s/4\). With
+\(P(a,b)\le(s+1)L(a,b)\) and \(L(a,b)\le e^{\delta s}N\),
+\[
+ 1<(s+1)\,e^{\delta s-\theta^2\tau^2s/4}\le e^{2\delta s-\theta^2\tau^2s/4}.
+\]
+But \(2\delta=\theta^4\tau^2/512<\theta^2\tau^2/4\), a contradiction.
+
+Hence for large \(s\) every oriented graph on \(N\ge e^{-\delta s}L(a,b)\)
+vertices has an independent set of size \(a+1\) or contains \(\TT_{b+1}\). By
+the reduction to oriented graphs the same holds for digraphs, which proves
+Theorem~\ref{thm:main}. \qed
+
+\section{The lower bound}\label{sec:lower}
+
+\begin{proof}[Proof of Proposition~\ref{prop:lower}]
+Let \(G\) be a finite graph with no \(K_n\), and let \(\gamma\) be the
+probability that \(m\) independent uniformly random vertices of \(G\) span no
+edge. Then \(\gamma>0\), since all \(m\) vertices may coincide. Let \(N\ge1\)
+be an integer with \(N^m\gamma\,2^{-m(m-1)/2}<1\). Choose
+\(f\colon\{1,\dots,N\}\to V(G)\) uniformly at random. If \(f(i)f(j)\) is an
+edge of \(G\), leave \(i\) and \(j\) non-adjacent. Otherwise, including the
+case \(f(i)=f(j)\), put one of the two arcs between \(i\) and \(j\), each with
+probability \(1/2\). All choices are independent.
+
+An independent \(n\)-set of the resulting digraph is mapped by \(f\) to \(n\)
+pairwise adjacent vertices of \(G\), which are distinct because \(G\) has no
+loops. This would be a \(K_n\), so there is no such set. Let \(S\) be a set of
+\(m\) vertices. If \(S\) induces a transitive tournament then \(f(S)\) spans no
+edge of \(G\), an event of probability \(\gamma\). Given this event, the
+\(\binom m2\) orientations are independent and uniform, and \(m!\) of the
+\(2^{\binom m2}\) tournaments on \(S\) are transitive. So the expected number
+of transitive \(m\)-sets is at most
+\(\binom Nm\gamma\,m!\,2^{-\binom m2}\le N^m\gamma\,2^{-\binom m2}<1\). Hence
+some outcome has none, and \(k(n,m)>N\). Since this holds for every positive
+integer \(N<\gamma^{-1/m}2^{(m-1)/2}\), we get
+\(k(n,m)\ge\gamma^{-1/m}2^{(m-1)/2}\). Take the supremum over \(G\).
+
+For \eqref{eq:L}: Sawin \cite[Lemma~2]{Sawin} proves that for every
+\(p\in(0,1)\), with logarithms to base \(2\),
+\[
+ c_{m,n}\le 2^{\,n(4m\log(1-p)-n\log p)\log p/(8\log(1-p))+m\log m+O(n)},
+\]
+where the implied constant depends on \(p\). Put \(u=-\log_2p\) and
+\(v=-\log_2(1-p)\). For \(m=n\) this gives
+\(c_{n,n}^{-1/n}\ge 2^{(g+o(1))n}\) with \(g=u/2-u^2/(8v)\). The expression
+\(g\) increases with \(v\), and it increases with \(u\) while \(u<2v\). Take
+\(p=0.454997\). Then \(1.136071<u<1.136072\) and
+\(0.8756639<v<0.8756640\), so \(u<2v\) and the lower endpoints give
+\(g>0.38379567\). By the inequality just proved,
+\(k(n,n)\ge 2^{(n-1)/2}c_{n,n}^{-1/n}\ge 2^{(1/2+g+o(1))n}\). Since
+\(1/2+g\) exceeds \(0.8837956\) by a fixed positive amount, the right side is at
+least \(2^{0.8837956n}\) for all large \(n\). Finally
+\(\log_2 1.845<0.88363<0.8837956\).
+\end{proof}
+
+\begin{remark}
+To nine decimals \(g=0.383795690\). Corollary~3 of \cite{Sawin} prints this
+number as \(.383796\), which is rounded up; in a lower bound it has to be
+rounded down.
+\end{remark}
+
+\section{Fixed \texorpdfstring{\(m\)}{m}}\label{sec:fixed}
+
+This section only combines two theorems of other authors; we record it because
+it gives context for the problem. For every fixed \(m\ge3\) there are positive
+constants \(c_m,C_m\) such that, for all \(n\ge2\),
+\[
+ c_m\,\frac{n^{m-1}}{(\log n)^{2m-4}}\le k(n,m)\le
+ C_m\,\frac{n^{m-1}}{(\log n)^{m-2}} .
+\]
+The upper bound is \cite[Theorem~5.6]{IRW}. The lower bound follows from
+\(R(m,n)\le k(n,m)\), obtained by orienting arbitrarily a graph with no
+\(K_m\) and no independent \(n\)-set, together with Brada\v{c}'s theorem
+\(R(m,n)\ge c_m n^{m-1}/(\log n)^{2m-4}\) \cite{Bradac}, which is at present a
+preprint.
+
+\section{The Lean formalization}\label{sec:lean}
+
+Theorem~\ref{thm:main} and Corollary~\ref{cor:diag} are formalized in Lean~4
+(toolchain v4.37.0)~\cite{Lean} with mathlib v4.37.0~\cite{Mathlib}, in the
+repository
+\begin{center}
+ \url{https://github.com/mysticflounder/erdos-112}
+\end{center}
+
+\paragraph{What is checked.}
+The main declarations are \lean{Erdos112.theorem\_1} and
+\lean{Erdos112.erdos\_112}. The second reads
+\begin{alltt}
+theorem erdos_112 (hgeo : GeometricLemma) :
+    \(\exists\) c : \(\mathbb{R}\), 0 < c \(\land\) \(\forall\sp{f}\) n : \(\mathbb{N}\) in atTop, (k n n : \(\mathbb{R}\)) \(\le\) (8 - c) ^ n
+\end{alltt}
+\noindent Here
+\lean{k n m} is the infimum of the set of \(N\) such that every loopless
+mathlib \lean{Digraph} on \(N\) vertices has an independent set of size \(n\)
+or an injective map of \(\{0,\dots,m-1\}\) with an arc from the image of \(i\)
+to the image of \(j\) for all \(i<j\). The theorem \lean{Erdos112.arrows\_k},
+which has no hypothesis, shows that this set is non-empty, so that the infimum
+is a minimum. There is no \lean{sorry} in the project, and the axioms used are
+\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+
+\paragraph{Under which hypothesis.}
+\lean{GeometricLemma} is a definition that states \cite[Lemma~3.1]{BBC} for
+every \(r\ge1\): \(X\) is a finite type, the common law of \(U\) and \(U'\) is
+a non-negative weight function on \(X\) with total weight \(1\), the functions
+\(\sigma_i\) take values in Euclidean space, and \(\beta=3^{-4r}\),
+\(C=4r^{3/2}\). It is a hypothesis of both theorems, not an axiom, so an axiom
+report does not show it. Only the case \(r=3\) is used. The lemma is not proved
+in the repository. A Lean formalization of it by G.~Dahia exists~\cite{Dahia};
+we have neither built it nor connected it to this development, and we
+therefore continue to state the hypothesis.
+
+\paragraph{What is not formalized.}
+Proposition~\ref{prop:lower}, the bound \eqref{eq:L}, and
+Section~\ref{sec:fixed}.
+
+\paragraph{Correspondence.}
+The statements of this paper correspond to the following declarations of the
+namespace \lean{Erdos112}.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+This paper & Lean declaration\\
+\midrule
+reduction to oriented graphs & \lean{arrows\_of\_oriented}\\
+Lemma~\ref{lem:merge} & \lean{lemma\_0\_indep}, \lean{lemma\_0\_tt}\\
+Lemma~\ref{lem:classical} & \lean{lemma\_1}, \lean{arrows\_L}\\
+Lemma~\ref{lem:binom} & \lean{lemma\_2\_upper}, \lean{lemma\_2\_lower}\\
+Lemma~\ref{lem:geom} & \lean{GeometricLemma} (hypothesis)\\
+Lemma~\ref{lem:step} & \lean{lemma\_3}\\
+Theorem~\ref{thm:book} & \lean{theorem\_4}\\
+Lemma~\ref{lem:regular} & \lean{lemma\_4}\\
+Section~\ref{sec:proof} & \lean{section\_5}\\
+Theorem~\ref{thm:main} & \lean{theorem\_1}\\
+Corollary~\ref{cor:diag} & \lean{erdos\_112}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Independent checking of the statements.}
+The file \lean{comparator/Headline/Challenge.lean} imports mathlib only and
+states all definitions and the three theorems above. The tool
+\lean{leanprover/comparator} checks that the proofs in
+\lean{Solution.lean} prove exactly those statements, using only the listed
+axioms, and re-checks them with the Lean kernel and with the independent kernel
+\lean{nanoda}. The repository's continuous integration runs this check.
+
+\section{How this work was produced and checked}\label{sec:how}
+
+The proofs, the Lean formalization, the referee reports and the text of this
+paper were written by AI agents (Anthropic Claude models). The first informal
+proof was written on December~24, 2026, in an automated pass over the Erd\H{o}s
+problems.
+
+\begin{itemize}
+\item \emph{Lean.} Theorem~\ref{thm:main} and Corollary~\ref{cor:diag} are
+ accepted by the Lean kernel, and by \lean{nanoda}, conditional on the
+ hypothesis described in Section~\ref{sec:lean}.
+\item \emph{AI referees.} Two AI referee agents checked the informal proof line
+ by line. The first reported one gap: the constant in the numerical bound of
+ Proposition~\ref{prop:lower} had been rounded up. It was corrected, and the
+ second referee confirmed the corrected text. The reports are in the
+ repository, together with the text that the second referee read. The referees
+ did not see the present paper, which was written from that text. The proof of
+ Proposition~\ref{prop:lower} is checked only in this way.
+\item \emph{No human review.} No human mathematician has refereed any part of
+ this work.
+\end{itemize}
+
+\noindent
+The search for earlier work (December~2026) covered arXiv, the problem page,
+GitHub, several preprint servers and the citations of \cite{ER,LM,IRW}. It was
+not exhaustive; in particular MathSciNet was not consulted, and \cite{HH} and
+\cite{Bermond} were not read.
+
+\begin{thebibliography}{99}
+
+\bibitem{ALM}
+Y.~Attwa, A.~L\'opez Vidal and P.~Morris,
+\emph{A note on multicolour Ramsey numbers and random sphere graphs},
+arXiv:2602.02155v1, 2026.
+
+\bibitem{BBC}
+P.~Balister, B.~Bollob\'as, M.~Campos, S.~Griffiths, E.~Hurley, R.~Morris,
+J.~Sahasrabudhe and M.~Tiba,
+\emph{Upper bounds for multicolour Ramsey numbers},
+J.~Amer.\ Math.\ Soc.\ \textbf{39} (2026), 765--780.
+arXiv:2410.17197v2 (numbering cited from this version).
+
+\bibitem{Bermond}
+J.-C.~Bermond,
+\emph{Some Ramsey numbers for directed graphs},
+Discrete Math.\ \textbf{9} (1974), 313--321.
+
+\bibitem{Bloom}
+T.~F.~Bloom,
+\emph{Erd\H{o}s Problem \#112},
+\url{https://www.erdosproblems.com/112}, accessed December~29, 2026.
+
+\bibitem{Bradac}
+D.~Brada\v{c},
+\emph{Off-diagonal Ramsey numbers},
+arXiv:2605.28793v3, 2026.
+
+\bibitem{CP}
+M.~Campos and C.~Pohoata,
+\emph{An update on multicolor Ramsey lower bounds},
+arXiv:2601.15183v1, 2026.
+
+\bibitem{Dahia}
+G.~Dahia,
+\emph{MulticolourRamsey}, a Lean~4 formalization,
+\url{https://github.com/gdahia/MulticolourRamsey}, commit
+\texttt{4b27456a}, December 2026.
+
+\bibitem{EM}
+P.~Erd\H{o}s and L.~Moser,
+\emph{On the representation of directed graphs as unions of orderings},
+Magyar Tud.\ Akad.\ Mat.\ Kutat\'o Int.\ K\"ozl.\ \textbf{9} (1964), 125--132.
+
+\bibitem{ER}
+P.~Erd\H{o}s and R.~Rado,
+\emph{Partition relations and transitivity domains of binary relations},
+J.~London Math.\ Soc.\ \textbf{42} (1967), 624--633.
+
+\bibitem{Fakhry}
+M.~Fakhry,
+\emph{An \(18.73438331492^k\) upper bound for three-colour Ramsey numbers},
+preprint, hexagon:2612.11438v1, December 29, 2026.
+
+\bibitem{HH}
+F.~Harary and P.~Hell,
+\emph{Generalized Ramsey theory for graphs V. The Ramsey number of a digraph},
+Bull.\ London Math.\ Soc.\ \textbf{6} (1974), 175--182.
+
+\bibitem{Hoeffding}
+W.~Hoeffding,
+\emph{Probability inequalities for sums of bounded random variables},
+J.~Amer.\ Statist.\ Assoc.\ \textbf{58} (1963), 13--30.
+
+\bibitem{IRW}
+F.~Ihringer, D.~Rajendraprasad and T.~Weinert,
+\emph{New bounds on the Ramsey number \(r(I_m,L_n)\)},
+Discrete Math.\ \textbf{344} (2021), 112268.
+arXiv:1707.09556v3 (numbering cited from this version).
+
+\bibitem{Jo}
+S.~Jo,
+\emph{An improved upper bound for multicolour Ramsey numbers},
+arXiv:2609.04596v1, 2026.
+
+\bibitem{KL}
+J.~Kim and H.~Liu,
+\emph{Reading books with weights improves Ramsey upper bounds},
+arXiv:2612.22375v1, 2026.
+
+\bibitem{Kirtchakov}
+D.~Kirtchakov,
+\emph{Certify v0.7.0: the oriented Ramsey number
+\(k(3,4)=r(I_3,L_4)=21\)}, Zenodo, August~11, 2026,
+\href{https://doi.org/10.5281/zenodo.21890619}{doi:10.5281/zenodo.21890619}.
+
+\bibitem{LM}
+J.~A.~Larson and W.~J.~Mitchell,
+\emph{On a problem of Erd\H{o}s and Rado},
+Ann.\ Comb.\ \textbf{1} (1997), 245--252.
+
+\bibitem{Mathlib}
+The mathlib Community,
+\emph{The Lean mathematical library},
+Proc.\ 9th ACM SIGPLAN Int.\ Conf.\ on Certified Programs and Proofs (CPP),
+2020, 367--381.
+
+\bibitem{Montero}
+T.~Montero Canete,
+\emph{Upper bounds for Erd\H{o}s problem 112},
+\url{https://github.com/mocca95/erdos-112-bounds}, December~27, 2026.
+
+\bibitem{Lean}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+Automated Deduction -- CADE 28, Lecture Notes in Comput.\ Sci.\ 12699,
+Springer, 2021, 625--635.
+
+\bibitem{Sawin}
+W.~Sawin,
+\emph{An improved lower bound for multicolor Ramsey numbers and a problem of
+Erd\H{o}s}, J.~Combin.\ Theory Ser.~A \textbf{188} (2022), 105579.
+arXiv:2105.08850v3 (numbering cited from this version).
+
+\bibitem{Shmalo}
+Y.~Shmalo,
+\emph{A uniform quadratic improvement for directed Ramsey numbers},
+Zenodo, December~1, 2026,
+\href{https://doi.org/10.5281/zenodo.24729867}{doi:10.5281/zenodo.24729867}.
+
+\bibitem{Tosk}
+ToskElCalcetin,
+submission on Erd\H{o}s problem 112, Erd\H{o}s Problem a Day,
+\url{https://erdosproblemaday.com/submission/wvwv4c}, December~26, 2026.
+
+\bibitem{YM}
+G.~Yang and Y.~Mao,
+\emph{Multicolour Ramsey numbers and a conjecture of Morris},
+arXiv:2608.01962v3, 2026.
+
+\end{thebibliography}
+\end{document}

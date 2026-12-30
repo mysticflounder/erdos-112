@@ -1,13 +1,12 @@
 # formalization.yaml (v0.3): metadata for this formalization.
-# {{NEEDS_ADAM_INPUT}} marks values that only the project owner can fill.
 
 version: "v0.3"
 
 project:
   name: "erdos-112"
-  authors: ["mysticflounder"]
+  authors: ["Adam McKenna"]
   license: "MIT"
-  repo: "{{NEEDS_ADAM_INPUT}}"  # not published when this file was written
+  repo: "https://github.com/mysticflounder/erdos-112"
   subproject: "Headline"
 
 arxiv_categories: ["math.CO"]
@@ -19,11 +18,11 @@ sources:
     id: "https://www.erdosproblems.com/112"
     type: "web"
     note: "The problem. It is open; this formalization proves an upper bound and does not determine k(n,m)."
-  - title: "An exponential improvement of the upper bound near the diagonal (proof.md in this repository)"
-    authors: ["mysticflounder"]
-    id: "proof.md"
-    type: "informal proof"
-    note: "Theorem 1 and Corollary 2 are formalized. Proposition 3 and Section 7 are not."
+  - title: "An exponential improvement for directed Ramsey numbers near the diagonal"
+    authors: ["Adam McKenna"]
+    id: "paper/erdos-112.tex"
+    type: "article"
+    note: "Theorem 1.1 and Corollary 1.2 are formalized. Proposition 1.3 and Section 8 are not."
   - title: "Upper bounds for multicolour Ramsey numbers"
     authors: ["Paul Balister", "Béla Bollobás", "Marcelo Campos", "Simon Griffiths", "Eoin Hurley", "Robert Morris", "Julian Sahasrabudhe", "Marius Tiba"]
     id: "arXiv:2410.17197v2"
@@ -33,7 +32,7 @@ sources:
     authors: ["Ferdinand Ihringer", "Deepak Rajendraprasad", "Thilo Weinert"]
     id: "arXiv:1707.09556v3; Discrete Math. 344 (2021) 112268"
     type: "article"
-    note: "Lemma 2.3 is the recursion behind the earlier bound 8^(n-1). It is proved in Lean here (Erdos112.lemma_1)."
+    note: "Lemma 2.3 is the recursion behind the earlier bound 8^(n-1) (also Larson-Mitchell 1997, Lemma 4.3, with +1). Its consequence k(a+1,b+1) <= 2^b*C(a+b,a) is proved in Lean here (Erdos112.lemma_1)."
 
 status:
   scope: >
@@ -74,13 +73,14 @@ automation:
       models: ["Anthropic Claude models"]
       framework: "Claude Code"
       cost:
-        wall_time: "{{NEEDS_ADAM_INPUT}}"
-        spend_usd: "{{NEEDS_ADAM_INPUT}}"
-        hardware: "{{NEEDS_ADAM_INPUT}}"
-        tokens: "{{NEEDS_ADAM_INPUT}}"
+        wall_time: "not recorded"
+        spend_usd: "not recorded"
+        hardware: "not recorded; GitHub Actions ubuntu-latest for CI"
+        tokens: "not recorded"
   notes: >
-    AI agents wrote the informal proof (2026-12-24), the referee reports and the Lean
-    formalization, in an automated sweep of the Erdős problems in December 2026.
+    AI agents wrote the informal proof (2026-12-24), the referee reports, the Lean
+    formalization and the paper, starting from an automated sweep of the Erdős problems in
+    December 2026.
 
 fidelity:
   divergences: >
@@ -93,22 +93,23 @@ review:
   status: "self-assessed"
   reviewers: []
   notes: >
-    AI referees checked the informal proof (referee/). There has been no human peer review.
+    AI referees checked the informal proof (referee/). They did not see the paper. There has
+    been no human peer review.
     A local leanprover/comparator run on 2026-12-26 (macOS, no sandbox, nanoda and Lean
     kernels) ended with "Your solution is okay!".
 
 alignment:
   namespace: "Erdos112 (restated under Headline)"
   statements:
-    - source: "proof.md, Corollary 2"
+    - source: "paper/erdos-112.tex, Corollary 1.2"
       lean: "Erdos112.erdos_112"
       module: "Erdos112.Main"
       status: "proved, conditional on GeometricLemma"
-    - source: "proof.md, Theorem 1"
+    - source: "paper/erdos-112.tex, Theorem 1.1"
       lean: "Erdos112.theorem_1"
       module: "Erdos112.Main"
       status: "proved, conditional on GeometricLemma"
-    - source: "k(n,m) is well defined (from Lemma 1 of proof.md)"
+    - source: "k(n,m) is well defined (from Lemma 2.2 of paper/erdos-112.tex)"
       lean: "Erdos112.arrows_k"
       module: "Erdos112.Main"
       status: "proved"

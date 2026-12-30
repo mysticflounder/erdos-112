@@ -18,7 +18,9 @@ explicit hypothesis `Erdos112.GeometricLemma`: Lemma 3.1 of Balister, Bollobás,
 Hurley, Morris, Sahasrabudhe and Tiba, *Upper bounds for multicolour Ramsey numbers*,
 arXiv:2410.17197v2.
 
-The labels "Lemma 0", ..., "Theorem 4" are those of the informal proof (`proof.md`).
+The labels "Lemma 0", ..., "Theorem 4" and the section numbers in this file are those of the
+refereed working text `referee/refereed-text.md`. The paper `paper/erdos-112.tex` has a table
+matching its statements to the declarations here.
 STATUS: every declaration below is proved; the only assumption is `GeometricLemma`.
 -/
 

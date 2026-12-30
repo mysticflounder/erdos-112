@@ -59,4 +59,4 @@ A successful run ends with `Your solution is okay!`. The second kernel, `nanoda_
 
 `fake-landrun.sh` is a stand-in from the comparator repository that provides **no sandbox**. It is meant for systems without [landrun](https://github.com/Zouuup/landrun), such as macOS. On Linux, build landrun and point `COMPARATOR_LANDRUN` at it. The workflow [`comparator.yml`](../.github/workflows/comparator.yml) does this. It pins landrun to commit `5ed4a3db3a4ad930d577215c6b9abaa19df7f99f`, because later versions consume the `--` separator that comparator passes to lean4export.
 
-Our run of 2026-12-26 was on macOS with `fake-landrun.sh`, with `lean4export` at commit `5a9a355dc6c5fd82b69058d433e2ae2e8dfbf8fe` plus the patch. Both kernels accepted the solution. This file does not report the result of the workflow.
+A local run on 2026-12-26 was on macOS with `fake-landrun.sh`, with `lean4export` at commit `5a9a355dc6c5fd82b69058d433e2ae2e8dfbf8fe` plus the patch. Both kernels accepted the solution. The workflow runs the same check on Linux with landrun; its result is shown in the Actions tab of the repository.
