@@ -116,7 +116,9 @@ The paper builds with `latexmk -pdf erdos-112.tex` in `paper/`.
 
 ## How to cite
 
-Adam McKenna, *An exponential improvement for directed Ramsey numbers near the diagonal*, version 1.0.0, December 29, 2026. <https://github.com/mysticflounder/erdos-112>
+DOI (all versions): [10.5281/zenodo.25779770](https://doi.org/10.5281/zenodo.25779770).
+
+Adam McKenna, *An exponential improvement for directed Ramsey numbers near the diagonal*, version 1.0.0, December 29, 2026. <https://github.com/mysticflounder/erdos-112>, doi:10.5281/zenodo.25779770.
 
 ```bibtex
 @misc{McKenna2026Erdos112,
@@ -124,6 +126,7 @@ Adam McKenna, *An exponential improvement for directed Ramsey numbers near the d
   title        = {An exponential improvement for directed Ramsey numbers near the diagonal},
   year         = {2026},
   note         = {Version 1.0.0},
+  doi          = {10.5281/zenodo.25779770},
   howpublished = {\url{https://github.com/mysticflounder/erdos-112}}
 }
 ```
