@@ -79,7 +79,7 @@ automation:
         tokens: "not recorded"
   notes: >
     AI agents wrote the informal proof (2026-12-24), the referee reports, the Lean
-    formalization and the paper, starting from an automated sweep of the Erdős problems in
+    formalization and the paper in
     December 2026.
 
 fidelity:
