@@ -73,9 +73,10 @@ vertices. The \emph{transitive tournament} \(\TT_m\) has vertices
 Let \(k(n,m)\) be the least \(k\) such that every digraph on \(k\) vertices has
 an independent set of size \(n\) or contains \(\TT_m\).
 
-Erd\H{o}s and Rado~\cite{ER} introduced these numbers in the study of partition
-relations for ordinals, and asked for their determination; this is Problem~112
-in Bloom's collection~\cite{Bloom}. In the notation of
+These numbers come from the work of Erd\H{o}s and Rado on partition relations
+for ordinals: they appear in their 1956 paper~\cite[Theorem~25]{ER56}, and
+again in~\cite{ER}. Their determination is Problem~112 in Bloom's
+collection~\cite{Bloom}, where it is attributed to~\cite{ER}. In the notation of
 \cite{IRW} one has \(k(n,m)=r(I_n,L_m)\), and in that of \cite{LM} it is
 \(r(K^*_n,L_m)\). The problem is open. The present paper does not determine
 \(k(n,m)\); it improves an upper bound.
@@ -117,14 +118,18 @@ bases; the smallest that we found is \(18.734\ldots\), by Fakhry~\cite{Fakhry}
 
 \paragraph{Fixed \(m\), small values, and concurrent work.}
 For fixed \(m\ge3\) the order of magnitude of \(k(n,m)\) is known up to powers
-of \(\log n\); see Section~\ref{sec:fixed}. For \(m=3\),
-\cite{LM} proved \(k(n,3)\le n^2\) and \cite{IRW} proved
-\(k(n,3)\le n^2-n+3\) and determined \(k(4,3)\) and \(k(5,3)\). In the last
-weeks of 2026 there has been further work on \(k(n,3)\), on constant factors,
-and on small values: Shmalo~\cite{Shmalo} states \(k(n,3)\le n^2-n+2\) for
-\(n\ge6\) (December~1); a submission of ToskElCalcetin~\cite{Tosk}
-(December~26) gives constant-factor improvements, including
-\(k(n,3)\le\frac45(n-1)^2+\frac{36}{5}(n-1)+1\); Montero
+of \(\log n\); see Section~\ref{sec:fixed}. For \(m=3\) the order of magnitude
+is known: \(k(n,3)=\Theta(n^2/\log n)\) by
+\cite[Theorem~1.2]{IRW}, where the lower bound comes from Kim's theorem on
+\(R(3,n)\)~\cite{Kim}. For explicit bounds, \cite{LM} proved
+\(k(n,3)\le n^2\), and \cite{IRW} proved \(k(n,3)\le n^2-n+3\) and determined
+\(k(4,3)\) and \(k(5,3)\). Late in 2026 there was further work on \(k(n,3)\),
+on constant factors, and on small values: Shmalo~\cite{Shmalo} states
+\(k(n,3)\le n^2-n+2\) for \(n\ge6\) (December~1); Orden~\cite{Orden} states
+\(k(n,3)\le n^2-n+1\) for \(n\ge6\), given two finite statements obtained by
+computer search (version of December~20); a submission of
+ToskElCalcetin~\cite{Tosk} (December~26) gives constant-factor improvements,
+including \(k(n,3)\le\frac45(n-1)^2+\frac{36}{5}(n-1)+1\); Montero
 Canete~\cite{Montero} states \(\limsup k(n,3)(\ln n)/n^2\le 3.03291\)
 (December~27). Kirtchakov~\cite{Kirtchakov} determined \(k(3,4)=21\)
 (August~11, 2026). We have not refereed these works, and nothing below depends
@@ -715,7 +720,8 @@ The upper bound is \cite[Theorem~5.6]{IRW}. The lower bound follows from
 \(R(m,n)\le k(n,m)\), obtained by orienting arbitrarily a graph with no
 \(K_m\) and no independent \(n\)-set, together with Brada\v{c}'s theorem
 \(R(m,n)\ge c_m n^{m-1}/(\log n)^{2m-4}\) \cite{Bradac}, which is at present a
-preprint.
+preprint. For \(m=3\) the displayed lower bound is not the best known:
+\(k(n,3)=\Theta(n^2/\log n)\) \cite[Theorem~1.2]{IRW}.
 
 \section{The Lean formalization}\label{sec:lean}
 
@@ -807,6 +813,12 @@ problems.
  repository, together with the text that the second referee read. The referees
  did not see the present paper, which was written from that text. The proof of
  Proposition~\ref{prop:lower} is checked only in this way.
+\item \emph{A later AI check.} A third AI agent read the present paper on
+ December~29, checked the proofs step by step, and compared the statements
+ quoted from other works with copies of those works, except
+ \cite{HH,Bermond,Hoeffding,Kim}. It found no gap in the proofs; its
+ corrections concern the account of earlier work. No report of this check is
+ in the repository.
 \item \emph{No human review.} No human mathematician has refereed any part of
  this work.
 \end{itemize}
@@ -862,6 +874,11 @@ P.~Erd\H{o}s and L.~Moser,
 \emph{On the representation of directed graphs as unions of orderings},
 Magyar Tud.\ Akad.\ Mat.\ Kutat\'o Int.\ K\"ozl.\ \textbf{9} (1964), 125--132.
 
+\bibitem{ER56}
+P.~Erd\H{o}s and R.~Rado,
+\emph{A partition calculus in set theory},
+Bull.\ Amer.\ Math.\ Soc.\ \textbf{62} (1956), 427--489.
+
 \bibitem{ER}
 P.~Erd\H{o}s and R.~Rado,
 \emph{Partition relations and transitivity domains of binary relations},
@@ -892,6 +909,11 @@ arXiv:1707.09556v3 (numbering cited from this version).
 S.~Jo,
 \emph{An improved upper bound for multicolour Ramsey numbers},
 arXiv:2609.04596v1, 2026.
+
+\bibitem{Kim}
+J.~H.~Kim,
+\emph{The Ramsey number \(R(3,t)\) has order of magnitude \(t^2/\log t\)},
+Random Structures Algorithms \textbf{7} (1995), 173--207.
 
 \bibitem{KL}
 J.~Kim and H.~Liu,
@@ -925,6 +947,13 @@ L.~de~Moura and S.~Ullrich,
 \emph{The Lean 4 theorem prover and programming language},
 Automated Deduction -- CADE 28, Lecture Notes in Comput.\ Sci.\ 12699,
 Springer, 2021, 625--635.
+
+\bibitem{Orden}
+T.~S.~Orden,
+\emph{The oriented Ramsey numbers \(k(n,3)\) are at most \(n^2-n+1\) for
+\(n\ge6\), given two finite statements obtained by computer search}, Zenodo,
+version~5, December~20, 2026,
+\href{https://doi.org/10.5281/zenodo.25437083}{doi:10.5281/zenodo.25437083}.
 
 \bibitem{Sawin}
 W.~Sawin,

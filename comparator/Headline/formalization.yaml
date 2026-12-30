@@ -93,8 +93,8 @@ review:
   status: "self-assessed"
   reviewers: []
   notes: >
-    AI referees checked the informal proof (referee/). They did not see the paper. There has
-    been no human peer review.
+    AI referees checked the informal proof (referee/). They did not see the paper; a later AI
+    check of the paper found no gap in its proofs. There has been no human peer review.
     A local leanprover/comparator run on 2026-12-26 (macOS, no sandbox, nanoda and Lean
     kernels) ended with "Your solution is okay!".
 

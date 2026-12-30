@@ -16,7 +16,7 @@ Digraphs have no loops and may contain both arcs of a pair. The transitive tourn
 - P. Erdős and R. Rado (J. London Math. Soc. 42, 1967, 624–633) asked for $k(n,m)$ and proved $k(n,m) \le (2^{m-1}(n-1)^m+n-2)/(2n-3)$.
 - The recursion $k(a+1,b+1) \le 2k(a+1,b)+k(a,b+1) \pm 1$ is J. Larson and W. Mitchell (Ann. Comb. 1, 1997, 245–252), Lemma 4.3, with $+1$ and no printed proof, and F. Ihringer, D. Rajendraprasad and T. Weinert ([arXiv:1707.09556v3](https://arxiv.org/abs/1707.09556v3), Discrete Math. 344, 2021, 112268), Lemma 2.3, with $-1$. It gives $k(a+1,b+1) \le 2^b\binom{a+b}{a}$, hence $k(n,n) \le 8^{n-1}$. This is the bound that Theorem 1 below improves.
 - Larson–Mitchell (Lemma 4.13) and Ihringer–Rajendraprasad–Weinert (Proposition 6.1) improve it on the diagonal by constant factors.
-- For $m=3$: Larson–Mitchell proved $k(n,3) \le n^2$, and Ihringer–Rajendraprasad–Weinert proved $k(n,3) \le n^2-n+3$.
+- For $m=3$ the order of magnitude is known: $k(n,3) = \Theta(n^2/\log n)$ (Ihringer–Rajendraprasad–Weinert, Theorem 1.2; the lower bound comes from J. H. Kim's theorem on $R(3,n)$). Explicit bounds: $k(n,3) \le n^2$ (Larson–Mitchell) and $k(n,3) \le n^2-n+3$ (Ihringer–Rajendraprasad–Weinert).
 - Z. Hunter (on the problem page): $R(n,m) \le k(n,m) \le R(n,m,m)$.
 
 **Undirected three-colour bounds.** Through $k(n,n) \le R(n,n,n)$, a three-colour bound with base below 8 would give a bound of the same kind as Corollary 2. We know of none.
@@ -26,9 +26,9 @@ Digraphs have no loops and may contain both arcs of a pair. The transitive tourn
 - S. Jo ([arXiv:2609.04596](https://arxiv.org/abs/2609.04596)) and G. Yang and Y. Mao ([arXiv:2608.01962](https://arxiv.org/abs/2608.01962)) do not specify their constants.
 - Unrefereed preprints claim smaller bases. The smallest we found is $18.734\ldots$ (M. Fakhry, hexagon:2612.11438v1, December 29, 2026).
 
-**Work from late 2026 on $k(n,3)$, constant factors and small values.** Y. Shmalo states $k(n,3) \le n^2-n+2$ for $n \ge 6$ ([doi:10.5281/zenodo.24729867](https://doi.org/10.5281/zenodo.24729867), December 1). ToskElCalcetin gives [constant-factor improvements](https://erdosproblemaday.com/submission/wvwv4c) (December 26). T. Montero Canete states [$\limsup k(n,3)\ln n/n^2 \le 3.03291$](https://github.com/mocca95/erdos-112-bounds) (December 27). D. Kirtchakov determined $k(3,4)=21$ ([doi:10.5281/zenodo.21890619](https://doi.org/10.5281/zenodo.21890619), August 11). We have not refereed these works and do not depend on them.
+**Work from late 2026 on $k(n,3)$, constant factors and small values.** Y. Shmalo states $k(n,3) \le n^2-n+2$ for $n \ge 6$ ([doi:10.5281/zenodo.24729867](https://doi.org/10.5281/zenodo.24729867), December 1). T. S. Orden states $k(n,3) \le n^2-n+1$ for $n \ge 6$, given two finite statements obtained by computer search ([doi:10.5281/zenodo.25437083](https://doi.org/10.5281/zenodo.25437083), version of December 20). ToskElCalcetin gives [constant-factor improvements](https://erdosproblemaday.com/submission/wvwv4c) (December 26). T. Montero Canete states [$\limsup k(n,3)\ln n/n^2 \le 3.03291$](https://github.com/mocca95/erdos-112-bounds) (December 27). D. Kirtchakov determined $k(3,4)=21$ ([doi:10.5281/zenodo.21890619](https://doi.org/10.5281/zenodo.21890619), August 11). We have not refereed these works and do not depend on them.
 
-**Fixed $m \ge 3$.** $k(n,m)$ is known up to powers of $\log n$, by Theorem 5.6 of Ihringer–Rajendraprasad–Weinert (above) and Theorem 1.1 of D. Bradač ([arXiv:2605.28793v3](https://arxiv.org/abs/2605.28793v3)).
+**Fixed $m \ge 3$.** $k(n,m)$ is known up to powers of $\log n$, by Theorem 5.6 of Ihringer–Rajendraprasad–Weinert (above) and Theorem 1.1 of D. Bradač ([arXiv:2605.28793v3](https://arxiv.org/abs/2605.28793v3)). For $m=3$ the order is $n^2/\log n$ (above).
 
 **Lower bounds.** Erdős and Moser (1964) proved $k(2,m) \ge 2^{(m-1)/2}$. A first-moment argument on a random oriented graph gives $k(n,n) \ge (1+o(1))\,3^{(n-1)/2}$.
 
@@ -101,6 +101,7 @@ The paper builds with `latexmk -pdf erdos-112.tex` in `paper/`.
 - AI agents (Anthropic Claude models) wrote the proofs, the Lean formalization, the referee reports and the paper. The first informal proof dates from December 24, 2026.
 - The Lean kernel and nanoda check Theorem 1 and Corollary 2, conditional on `GeometricLemma`.
 - Two AI referee agents checked the informal proof line by line. The first found that the constant in the numerical bound of Proposition 3 had been rounded up; the second confirmed the corrected text. The referees did not see the paper, which was written from that text. See [`referee/`](referee/).
+- A third AI agent checked the proofs as printed in the paper and the statements quoted from earlier work (not Harary–Hell, Bermond, Hoeffding or Kim at source). It found no gap in the proofs; no report file is kept.
 - There has been no human review.
 
 ## Files

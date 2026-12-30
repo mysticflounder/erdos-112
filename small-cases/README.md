@@ -14,5 +14,7 @@ certificates are kept. The value was first made public by D. Kirtchakov
 ([doi:10.5281/zenodo.21890619](https://doi.org/10.5281/zenodo.21890619), 11 August 2026). X. Zeng
 and M. Faridun gave separate proofs in September 2026.
 
-The examples include `k(6,3) >= 29` and `k(7,3) >= 37`. Others have since stated better
-bounds for several pairs, for example `30 <= k(6,3)` and `39 <= k(7,3)`.
+The examples include `k(6,3) >= 29` and `k(7,3) >= 37`. Better bounds had already been stated
+by others: `30 <= k(6,3)` by T. S. Orden
+([doi:10.5281/zenodo.24580073](https://doi.org/10.5281/zenodo.24580073), 27 November 2026), and
+`39 <= k(7,3)` (comment in [OEIS A403296](https://oeis.org/A403296), dated 15 December 2026).
